@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#4b1025" />
+  <title>De Young Scavenger Hunt</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --burgundy: #4b1025;
+      --burgundy-deep: #2d0715;
+      --gold: #c6a16a;
+      --gold-light: #f1dfb7;
+      --gold-dark: #704727;
+      --paper: #fffdf7;
+      --ink: #21150f;
+      --shadow: 0 18px 42px rgba(15, 0, 6, .42);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      color: var(--paper);
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: #4a1024;
+      /* Soft, uneven pigment blooms create a painted wall rather than a patterned wallpaper. */
+      background-image:
+        radial-gradient(ellipse 42% 38% at 50% 13%, rgba(199, 143, 112, .27) 0%, rgba(139, 76, 67, .12) 42%, transparent 78%),
+        radial-gradient(ellipse 95% 88% at 50% 40%, transparent 34%, rgba(5, 0, 3, .58) 100%),
+        radial-gradient(ellipse at 18% 76%, rgba(88, 25, 42, .20), transparent 42%),
+        linear-gradient(180deg, #552032 0%, #3a101f 54%, #1c0812 100%);
+      background-attachment: fixed;
+    }
+
+    /* Fine irregular grain reads like pigment in a painted surface; no repeating lines or motifs. */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .19;
+      mix-blend-mode: screen;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.42'/%3E%3C/svg%3E");
+      background-size: 240px 240px;
+    }
+
+    /* A single soft overhead pool of light, fading into a dim room at the edges. */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 34% 42% at 50% 17%, rgba(230, 181, 145, .16), transparent 78%),
+        radial-gradient(ellipse 88% 86% at 50% 42%, transparent 38%, rgba(0, 0, 0, .36) 100%);
+    }
+
+    button, input { font: inherit; }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100svh;
+      min-height: 0;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+    }
+
+    .intro {
+      flex: 0 0 auto;
+      width: 100%;
+      margin: clamp(26px, 4vh, 42px) 0 10px;
+      color: var(--gold-light);
+      text-align: center;
+    }
+
+    h1 {
+      width: 60vw;
+      max-width: 940px;
+      min-width: 0;
+      margin: 0 auto;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 4.2vw, 56px);
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: .015em;
+      text-shadow: 0 2px 2px rgba(0,0,0,.4), 0 0 18px rgba(226,191,137,.18);
+      text-wrap: balance;
+    }
+
+    .header-tools {
+      position: absolute;
+      z-index: 20;
+      top: auto;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      right: max(16px, env(safe-area-inset-right));
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      width: max-content;
+      max-width: min(220px, 45vw);
+      color: var(--ink);
+    }
+
+    .progress-checker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 38px;
+      padding: 7px 10px;
+      border: 1px solid #a9804b;
+      outline: 1px solid rgba(255, 239, 204, .75);
+      outline-offset: -4px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #fffdf6, #ead8b7);
+      color: #29180f;
+      box-shadow: 2px 4px 10px rgba(0,0,0,.28);
+      font-size: 15px;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .progress-checker svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: #29180f;
+      stroke-width: 2;
+      stroke-linecap: square;
+      stroke-linejoin: miter;
+      flex: 0 0 auto;
+    }
+
+    .stage-wrap {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 0;
+      padding: 8px 0 18px;
+    }
+
+    .gallery-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 2.2vw, 28px);
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .stage {
+      position: relative;
+      flex: 0 0 auto;
+      width: min(492px, 52vw, 54svh);
+      aspect-ratio: .766;
+      height: auto;
+      max-height: 72svh;
+      min-height: 250px;
+      perspective: 1400px;
+    }
+
+    .letter-menu {
+      position: relative;
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .alphabet-grid {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 12px);
+      z-index: 50;
+      display: none;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(7, minmax(0, 1fr));
+      gap: clamp(5px, .7vw, 8px);
+      width: min(220px, 26vw, 32svh);
+      aspect-ratio: 4 / 7;
+      padding: 9px;
+      border: 1px solid #a9804b;
+      border-radius: 4px;
+      background: rgba(54, 29, 25, .97);
+      box-shadow: 0 8px 24px rgba(0,0,0,.42);
+    }
+
+    .letter-menu.is-open .alphabet-grid { display: grid; }
+
+    .letter-tile {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      border: 2px solid #704727;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #fffdf8, #e9d6b4);
+      color: #21150f;
+      font-family: Georgia, serif;
+      font-size: clamp(12px, 1.25vw, 17px);
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: background .14s ease, outline-color .14s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .letter-tile:hover { background: linear-gradient(180deg, #fffefb, #dfc79f); }
+    /* Completed cards are visibly grayed out in the alphabetical jump grid. */
+    .letter-tile[data-complete="true"] {
+      border-color: #5b5b5b;
+      background: #858585;
+      color: #fff;
+    }
+    .letter-tile[aria-current="true"] {
+      outline: 2px solid #eee;
+      outline-offset: 1px;
+    }
+    .letter-tile:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+    .card-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 16px;
+      border: 2px solid #24150e;
+      /* Flat, solid dark-walnut frame: no grain, gradients, highlights, or shadows. */
+      background: #3b2418;
+      box-shadow: none;
+    }
+
+    .card-shell::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      z-index: 3;
+      border: 1px solid #24150e;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border: 3px solid #2a190f;
+      background: var(--paper);
+      box-shadow: none;
+    }
+
+    .front {
+      position: absolute;
+      inset: 7px;
+      overflow: hidden;
+      border: 1px solid #3b2418;
+      background: #fffdf7;
+    }
+
+    .front.photo img {
+      position: absolute;
+      inset: 0 0 52px;
+      display: block;
+      width: 100%;
+      height: calc(100% - 52px);
+      object-fit: cover;
+      filter: saturate(.9) sepia(.08);
+    }
+
+    .photo-caption {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 9px 16px;
+      border-top: 1px solid #b18b59;
+      background: linear-gradient(180deg, #fffdf7, #ead9b9);
+      color: #29180f;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+
+    .card.is-complete::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      z-index: 8;
+      background: rgba(54, 44, 42, .48);
+      pointer-events: none;
+    }
+
+    .card-meta {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 7px 5px 9px;
+      border: 1px solid #91683d;
+      background: linear-gradient(180deg, #fffdf7, #ead9b9);
+      color: #21150f;
+      box-shadow: 1px 2px 5px rgba(0,0,0,.24);
+    }
+
+    .card-letter {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .card-letter strong { font-weight: 700; }
+
+    .card-checkbox {
+      display: block;
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      accent-color: #5a152c;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 28px;
+      border: 8px ridge #bd945b;
+      background: linear-gradient(135deg, #fffdf6, #ead8b7);
+      color: #29180f;
+      box-shadow: var(--shadow);
+      font-size: 22px;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .controls {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      width: 100%;
+      padding: 3px 0 4px;
+    }
+
+    .action {
+      display: grid;
+      place-items: center;
+      width: 66px;
+      height: 58px;
+      padding: 0;
+      border: 2px solid #704727;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fffdf8, #e9d6b4);
+      color: #21150f;
+      box-shadow: 0 4px 0 #2b0a16, 0 7px 14px rgba(0,0,0,.25);
+      cursor: pointer;
+      transition: transform .14s ease, box-shadow .14s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .action svg {
+      display: block;
+      margin: auto;
+      width: 27px;
+      height: 27px;
+      fill: none;
+      stroke: #21150f;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .action:hover { transform: translateY(-1px); box-shadow: 0 5px 0 #2b0a16, 0 9px 16px rgba(0,0,0,.28); }
+    .action:active { transform: translateY(3px); box-shadow: 0 1px 0 #2b0a16, 0 3px 8px rgba(0,0,0,.2); }
+    .action:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 4px; }
+
+    .front.photo img {
+      cursor: zoom-in;
+    }
+
+    .front.photo img:focus-visible {
+      outline: 3px solid #f1dfb7;
+      outline-offset: -4px;
+    }
+
+    .photo-viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+      background: rgba(10, 5, 7, .96);
+      cursor: zoom-out;
+    }
+
+    .photo-viewer.is-open { display: flex; }
+
+    .photo-viewer img {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      cursor: default;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.16);
+    }
+
+    .photo-viewer-close {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 50%;
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      font: 30px/1 Georgia, serif;
+      cursor: pointer;
+    }
+
+    .photo-viewer-close:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 3px;
+    }
+
+    @media (max-height: 720px) and (min-width: 601px) {
+      .intro { margin: 18px 0 4px; }
+      .stage { width: min(420px, 48vw, 50svh); min-height: 0; }
+      .stage-wrap { padding: 4px 0 8px; }
+      .alphabet-grid { width: min(196px, 25vw, 30svh); }
+      .action { height: 50px; }
+    }
+
+    @media (max-width: 600px) {
+      .app { padding-top: 0; padding-right: 14px; padding-left: 14px; }
+      /* Equal visual buffers above the title and between the title and card. */
+      .intro { margin: calc(env(safe-area-inset-top) + clamp(10px, 2svh, 18px)) 0 clamp(10px, 1.8svh, 16px); }
+      h1 { width: 90vw; font-size: clamp(27px, 7.2vw, 39px); }
+      .header-tools { top: auto; bottom: max(10px, env(safe-area-inset-bottom)); right: 12px; gap: 5px; }
+      .progress-checker { min-height: 32px; padding: 5px 8px; font-size: 13px; }
+      .progress-checker svg { width: 14px; height: 14px; }
+      .stage-wrap { align-items: flex-start; padding: 0 0 8px; }
+      .gallery-layout { gap: 8px; }
+      .stage { width: min(64vw, 50svh); min-height: 0; }
+      .alphabet-grid { width: min(128px, 37vw, 22svh); gap: 4px; }
+      .letter-tile { font-size: clamp(10px, 3.2vw, 13px); }
+      .controls { gap: 16px; }
+      .action { width: 60px; height: 52px; }
+      .progress-checker { gap: 6px; padding: 5px 7px; font-size: 12px; }
+      .card-meta { top: 17px; right: 17px; }
+      .photo-caption { font-size: 17px; }
+    }
+
+    @media (max-width: 360px) {
+      .gallery-layout { gap: 6px; }
+      .stage { width: min(63vw, 48svh); }
+      .alphabet-grid { width: min(112px, 36vw, 21svh); gap: 3px; }
+      .letter-tile { font-size: 10px; }
+    }
+
+    /* On phones, keep the card centered; the A–Z grid opens from the menu beside Next. */
+    @media (max-width: 600px) {
+      .stage-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+        align-items: center;
+        overflow: visible;
+        padding: 0 0 8px;
+      }
+      .gallery-layout {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+      }
+      .stage {
+        width: min(64vw, 34svh);
+        max-height: 48svh;
+      }
+      .alphabet-grid {
+        width: min(128px, 37vw, 22svh);
+        max-height: none;
+        aspect-ratio: 4 / 7;
+      }
+    }
+
+    /* Mobile: let the portrait card use the available width while staying
+       inside the flexible space between the title and the bottom controls. */
+    @media (max-width: 600px) {
+      .stage-wrap {
+        flex: 1 1 0%;
+        min-height: 0;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 0 0 8px;
+      }
+
+      .gallery-layout {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+      }
+
+      .stage {
+        flex: 0 0 auto;
+        width: min(94vw, 50svh);
+        height: auto;
+        aspect-ratio: .766;
+        min-height: 0;
+        max-height: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="intro" aria-label="Title">
+      <h1>De Young Scavenger Hunt</h1>
+    </section>
+
+    <div class="header-tools">
+      <div class="progress-checker" id="progressChecker" role="status" aria-live="polite" aria-label="0 of 26 cards completed">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17"/><path d="m5 10 3.2 3.2L15.5 6"/></svg>
+        <span id="completedCount">0 / 26</span>
+      </div>
+    </div>
+
+    <section class="stage-wrap" aria-label="Current card and alphabetical navigation">
+      <div class="gallery-layout">
+        <div class="stage" id="stage" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <div class="controls" id="controls" aria-label="Card controls">
+      <button class="action" id="left" aria-label="Previous card" title="Previous card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </button>
+      <button class="action" id="right" aria-label="Next card" title="Next card">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </button>
+      <div class="letter-menu" id="letterMenu">
+        <button class="action" id="letterMenuToggle" type="button" aria-label="Open alphabetical card menu" aria-expanded="false" aria-controls="alphabetGrid" title="Choose a card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+        </button>
+        <nav class="alphabet-grid" id="alphabetGrid" aria-label="Jump to a card"></nav>
+      </div>
+    </div>
+  </main>
+
+  <div class="photo-viewer" id="photoViewer" role="dialog" aria-modal="true" aria-label="Expanded card photo" aria-hidden="true">
+    <button class="photo-viewer-close" id="photoViewerClose" type="button" aria-label="Close expanded photo">×</button>
+    <img id="photoViewerImage" alt="Expanded scavenger hunt photo">
+  </div>
+
+  <script>
+    const cards = [
+      { image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1497436072909-60f36e1d4b1f?auto=format&fit=crop&w=1000&q=85' },
+      { image: 'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?auto=format&fit=crop&w=1000&q=85' }
+    ];
+
+    if (cards.length !== 26) {
+      throw new Error(`Expected 26 cards, found ${cards.length}.`);
+    }
+
+    cards.forEach((item, index) => {
+      item.letter = String.fromCharCode(65 + index);
+    });
+
+    const stage = document.getElementById('stage');
+    const alphabetGrid = document.getElementById('alphabetGrid');
+    const letterMenu = document.getElementById('letterMenu');
+    const letterMenuToggle = document.getElementById('letterMenuToggle');
+    const completed = new Set();
+    // Keep the canonical A–Z list fixed; navigation changes only the active index.
+    let currentIndex = 0;
+
+    function getFullImageUrl(item) {
+      // Unsplash card previews are cropped for the frame. In the viewer, load
+      // the uncropped image at a larger size while preserving its full aspect ratio.
+      if (item.fullImage) return item.fullImage;
+      if (item.image.startsWith('https://images.unsplash.com/')) {
+        return `${item.image.split('?')[0]}?auto=format&fit=max&w=2400&q=90`;
+      }
+      // Images hosted in the repository (or elsewhere) are already their full source.
+      return item.image;
+    }
+
+    function cardMarkup(item) {
+      const letter = item.letter;
+      const isComplete = completed.has(letter);
+      const fullImage = getFullImageUrl(item);
+
+      return `<div class="card-shell">
+        <div class="card${isComplete ? ' is-complete' : ''}">
+          <div class="front photo">
+            <img src="${item.image}" data-full-src="${fullImage}" alt="Scavenger hunt image ${letter}" aria-label="Open full photo for card ${letter}" role="button" tabindex="0" draggable="false">
+            <div class="photo-caption">Find this photo</div>
+          </div>
+        </div>
+        <div class="card-meta" aria-label="Card ${letter} completion"><span class="card-letter"><strong>${letter}</strong></span><input class="card-checkbox" type="checkbox" aria-label="Mark card ${letter} complete" ${isComplete ? 'checked' : ''}></div>
+      </div>`;
+    }
+
+    function renderAlphabetGrid(activeLetter) {
+      alphabetGrid.replaceChildren();
+      cards.forEach(item => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'letter-tile';
+        button.textContent = item.letter;
+        button.setAttribute('aria-label', `Go to card ${item.letter}`);
+        if (item.letter === activeLetter) button.setAttribute('aria-current', 'true');
+        if (completed.has(item.letter)) button.setAttribute('data-complete', 'true');
+        button.addEventListener('click', () => jumpToCard(item.letter));
+        alphabetGrid.appendChild(button);
+      });
+    }
+
+    function setLetterMenuOpen(open) {
+      letterMenu.classList.toggle('is-open', open);
+      letterMenuToggle.setAttribute('aria-expanded', String(open));
+      letterMenuToggle.setAttribute('aria-label', open ? 'Close alphabetical card menu' : 'Open alphabetical card menu');
+    }
+
+    function jumpToCard(letter) {
+      const index = cards.findIndex(item => item.letter === letter);
+      if (index < 0) return;
+      currentIndex = index;
+      setLetterMenuOpen(false);
+      render();
+    }
+
+    function updateProgress() {
+      const count = completed.size;
+      document.getElementById('completedCount').textContent = `${count} / ${cards.length}`;
+      document.getElementById('progressChecker').setAttribute('aria-label', `${count} of ${cards.length} cards completed`);
+    }
+
+    const photoViewer = document.getElementById('photoViewer');
+    const photoViewerImage = document.getElementById('photoViewerImage');
+    const photoViewerClose = document.getElementById('photoViewerClose');
+    let previouslyFocusedElement = null;
+
+    function openPhotoViewer(image) {
+      previouslyFocusedElement = document.activeElement;
+      // Use the uncropped, higher-resolution source so the viewer reveals the
+      // entire photograph rather than the card's cover-cropped preview.
+      photoViewerImage.src = image.dataset.fullSrc || image.currentSrc || image.src;
+      photoViewerImage.alt = image.alt || 'Expanded scavenger hunt photo';
+      photoViewer.classList.add('is-open');
+      photoViewer.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      photoViewerClose.focus();
+    }
+
+    function closePhotoViewer() {
+      photoViewer.classList.remove('is-open');
+      photoViewer.setAttribute('aria-hidden', 'true');
+      photoViewerImage.removeAttribute('src');
+      document.body.style.overflow = '';
+      if (previouslyFocusedElement && typeof previouslyFocusedElement.focus === 'function') {
+        previouslyFocusedElement.focus();
+      }
+    }
+
+    photoViewerClose.addEventListener('click', event => {
+      event.stopPropagation();
+      closePhotoViewer();
+    });
+    photoViewer.addEventListener('click', event => {
+      if (event.target === photoViewer) closePhotoViewer();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && photoViewer.classList.contains('is-open')) {
+        closePhotoViewer();
+        return;
+      }
+      if (event.key === 'Escape' && letterMenu.classList.contains('is-open')) {
+        setLetterMenuOpen(false);
+        letterMenuToggle.focus();
+        return;
+      }
+      if (event.target.matches('button, input')) return;
+      if (event.key === 'ArrowLeft') goToPreviousCard();
+      if (event.key === 'ArrowRight') goToNextCard();
+    });
+
+    function render() {
+      stage.replaceChildren();
+      const currentCard = cards[currentIndex];
+
+      // Show exactly one card; its neighbors remain in the unchanged A–Z list.
+      stage.insertAdjacentHTML('beforeend', cardMarkup(currentCard));
+      renderAlphabetGrid(currentCard.letter);
+
+      const checkbox = stage.querySelector('.card-checkbox');
+      if (checkbox) {
+        checkbox.addEventListener('change', () => {
+          if (checkbox.checked) completed.add(currentCard.letter);
+          else completed.delete(currentCard.letter);
+          render();
+        });
+      }
+      const photo = stage.querySelector('.front.photo img');
+      if (photo) {
+        photo.addEventListener('click', () => openPhotoViewer(photo));
+        photo.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openPhotoViewer(photo);
+          }
+        });
+      }
+      updateProgress();
+    }
+
+    // Previous and Next always follow the original alphabetical A–Z sequence.
+    function goToPreviousCard() {
+      currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+      setLetterMenuOpen(false);
+      render();
+    }
+
+    function goToNextCard() {
+      currentIndex = (currentIndex + 1) % cards.length;
+      setLetterMenuOpen(false);
+      render();
+    }
+
+    document.getElementById('left').addEventListener('click', goToPreviousCard);
+    document.getElementById('right').addEventListener('click', goToNextCard);
+    letterMenuToggle.addEventListener('click', () => {
+      setLetterMenuOpen(!letterMenu.classList.contains('is-open'));
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!letterMenu.contains(event.target)) setLetterMenuOpen(false);
+    });
+
+    render();
+  </script>
+</body>
+</html>
