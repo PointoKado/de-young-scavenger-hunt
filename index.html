@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#4b1025" />
   <title>De Young Scavenger Hunt</title>
   <style>
@@ -20,7 +20,7 @@
     }
 
     * { box-sizing: border-box; }
-    html, body { min-height: 100%; margin: 0; }
+    html, body { min-height: 100%; margin: 0; touch-action: pan-x pan-y; }
 
     body {
       min-height: 100svh;
@@ -414,6 +414,7 @@
     }
 
     .photo-viewer {
+      touch-action: pan-x pan-y;
       position: fixed;
       inset: 0;
       z-index: 1000;
@@ -428,6 +429,7 @@
     .photo-viewer.is-open { display: flex; }
 
     .photo-viewer img {
+      touch-action: pan-x pan-y;
       display: block;
       max-width: 100%;
       max-height: 100%;
@@ -600,32 +602,32 @@
 
   <script>
     const cards = [
-      { image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1449247709967-d4461a6a6103?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1497436072909-60f36e1d4b1f?auto=format&fit=crop&w=1000&q=85' },
-      { image: 'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?auto=format&fit=crop&w=1000&q=85' }
+      { image: 'images/A.jpg' },
+      { image: 'images/B.jpg' },
+      { image: 'images/C.jpg' },
+      { image: 'images/D.jpg' },
+      { image: 'images/E.jpg' },
+      { image: 'images/F.jpg' },
+      { image: 'images/G.jpg' },
+      { image: 'images/H.jpg' },
+      { image: 'images/I.jpg' },
+      { image: 'images/J.jpg' },
+      { image: 'images/K.jpg' },
+      { image: 'images/L.jpg' },
+      { image: 'images/M.jpg' },
+      { image: 'images/N.jpg' },
+      { image: 'images/O.jpg' },
+      { image: 'images/P.jpg' },
+      { image: 'images/Q.jpg' },
+      { image: 'images/R.jpg' },
+      { image: 'images/S.jpg' },
+      { image: 'images/T.jpg' },
+      { image: 'images/U.jpg' },
+      { image: 'images/V.jpg' },
+      { image: 'images/W.jpg' },
+      { image: 'images/X.jpg' },
+      { image: 'images/Y.jpg' },
+      { image: 'images/Z.jpg' }
     ];
 
     if (cards.length !== 26) {
